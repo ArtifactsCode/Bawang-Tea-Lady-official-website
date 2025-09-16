@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>霸王茶姬 - 东方新茶铺</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 自定义 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E63946', // 霸王茶姬红色
+            secondary: '#F4A261', // 金色
+            accent: '#E9C46A', // 浅金色
+            dark: '#264653', // 深蓝色
+            light: '#F8F9FA', // 白色
+          },
+          fontFamily: {
+            sans: ['Noto Sans SC', 'sans-serif'],
+            serif: ['Noto Serif SC', 'serif'],
+          },
+          backgroundImage: {
+            'hero-pattern': "url('https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D')",
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow {
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+      .transition-all-300 {
+        transition: all 300ms ease-in-out;
+      }
+      .scale-hover:hover {
+        transform: scale(1.05);
+      }
+      .magnifying-glass {
+        position: relative;
+        overflow: hidden;
+      }
+      .magnifying-glass .magnifier {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.85), 
+                    0 0 7px 7px rgba(0, 0, 0, 0.25), 
+                    inset 0 0 40px 2px rgba(0, 0, 0, 0.25);
+        display: none;
+        pointer-events: none;
+        z-index: 10;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans bg-light">
+  <!-- 导航栏 -->
+  <header class="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
+    <nav class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center" onclick="showPage('home')">
+        <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/938791cff7974fe8bb0ecfbdd846d45e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=oleqHJnzvQwbgGlreID7o3hChdA%3D" alt="霸王茶姬" class="h-12 mr-3">
+        <span class="text-2xl font-bold text-dark">霸王茶姬</span>
+      </a>
+      
+      <!-- 桌面导航菜单 -->
+      <div class="hidden md:flex space-x-8">
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300" onclick="showPage('home')">首页</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300" onclick="showPage('about')">关于我们</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300" onclick="showPage('products')">商品展示</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300" onclick="showPage('service')">服务</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300" onclick="showPage('contact')">联系我们</a>
+      </div>
+      
+      <!-- 用户操作区 -->
+      <div class="flex items-center space-x-4">
+        <!-- 搜索框 -->
+        <div class="relative hidden md:block">
+          <input type="text" placeholder="搜索商品..." class="pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+          <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+        </div>
+        
+        <!-- 用户图标 -->
+        <div class="relative">
+          <button class="text-dark hover:text-primary transition-all-300" onclick="toggleUserMenu()">
+            <i class="fa fa-user-circle text-2xl"></i>
+          </button>
+          <div id="userMenu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden">
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onclick="showPage('login')">登录</a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onclick="showPage('register')">注册</a>
+          </div>
+        </div>
+        
+        <!-- 购物车 -->
+        <div class="relative">
+          <button class="text-dark hover:text-primary transition-all-300" onclick="showPage('cart')">
+            <i class="fa fa-shopping-cart text-2xl"></i>
+            <span id="cartCount" class="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+          </button>
+        </div>
+        
+        <!-- 移动端菜单按钮 -->
+        <button class="md:hidden text-dark hover:text-primary transition-all-300" onclick="toggleMobileMenu()">
+          <i class="fa fa-bars text-2xl"></i>
+        </button>
+      </div>
+    </nav>
+    
+    <!-- 移动端导航菜单 -->
+    <div id="mobileMenu" class="md:hidden bg-white shadow-lg hidden">
+      <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300 py-2 border-b border-gray-100" onclick="showPage('home'); toggleMobileMenu()">首页</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300 py-2 border-b border-gray-100" onclick="showPage('about'); toggleMobileMenu()">关于我们</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300 py-2 border-b border-gray-100" onclick="showPage('products'); toggleMobileMenu()">商品展示</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300 py-2 border-b border-gray-100" onclick="showPage('service'); toggleMobileMenu()">服务</a>
+        <a href="#" class="text-dark hover:text-primary font-medium transition-all-300 py-2" onclick="showPage('contact'); toggleMobileMenu()">联系我们</a>
+        
+        <!-- 移动端搜索框 -->
+        <div class="relative mt-3">
+          <input type="text" placeholder="搜索商品..." class="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+          <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 pt-24 pb-16">
+    <!-- 首页 -->
+    <section id="home" class="page active">
+      <!-- 轮播图 -->
+      <div class="relative overflow-hidden rounded-lg mb-12 h-[500px]">
+        <div id="carousel" class="flex transition-transform duration-500 h-full">
+          <div class="w-full flex-shrink-0 relative">
+            <img src="https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D" alt="霸王茶姬新品" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+              <div class="text-center text-white">
+                <h2 class="text-4xl md:text-6xl font-bold mb-4 text-shadow">山野栀子 向野而生</h2>
+                <p class="text-xl md:text-2xl mb-6 text-shadow">新品上市 · 限时尝鲜</p>
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300" onclick="showPage('products')">立即选购</button>
+              </div>
+            </div>
+          </div>
+          <div class="w-full flex-shrink-0 relative">
+            <img src="https://p11-doubao-search-sign.byteimg.com/labis/046628df318fbea1da580b3b2faacf7e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=kv9M1Ibih0Ly3XskId3zk6xg0hE%3D" alt="霸王茶姬品牌" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+              <div class="text-center text-white">
+                <h2 class="text-4xl md:text-6xl font-bold mb-4 text-shadow">以东方茶 · 会世界友</h2>
+                <p class="text-xl md:text-2xl mb-6 text-shadow">源自云南 · 走向世界</p>
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300" onclick="showPage('about')">了解更多</button>
+              </div>
+            </div>
+          </div>
+          <div class="w-full flex-shrink-0 relative">
+            <img src="https://p3-doubao-search-sign.byteimg.com/labis/5f31aca1681385ae1916b2c2ce1e422c~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=hj1T5q5JQfW1HobmotFs%2FLoSuf8%3D" alt="霸王茶姬门店" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+              <div class="text-center text-white">
+                <h2 class="text-4xl md:text-6xl font-bold mb-4 text-shadow">全球门店超6000+</h2>
+                <p class="text-xl md:text-2xl mb-6 text-shadow">新中式茶饮领导者</p>
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300" onclick="showPage('contact')">查找门店</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 轮播控制按钮 -->
+        <button class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 focus:outline-none" onclick="prevSlide()">
+          <i class="fa fa-chevron-left text-2xl text-dark"></i>
+        </button>
+        <button class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 rounded-full p-2 focus:outline-none" onclick="nextSlide()">
+          <i class="fa fa-chevron-right text-2xl text-dark"></i>
+        </button>
+        
+        <!-- 轮播指示器 -->
+        <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2">
+          <button class="w-3 h-3 rounded-full bg-white bg-opacity-100 focus:outline-none" onclick="goToSlide(0)"></button>
+          <button class="w-3 h-3 rounded-full bg-white bg-opacity-50 focus:outline-none" onclick="goToSlide(1)"></button>
+          <button class="w-3 h-3 rounded-full bg-white bg-opacity-50 focus:outline-none" onclick="goToSlide(2)"></button>
+        </div>
+      </div>
+      
+      <!-- 限时秒杀 -->
+      <div class="bg-gradient-to-r from-primary to-secondary rounded-lg p-6 mb-12 text-white">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold mb-2">限时秒杀</h2>
+            <p class="mb-4">每日限量，先到先得</p>
+            <div class="flex space-x-4">
+              <div class="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+                <span id="hours" class="text-xl font-bold">24</span>
+                <span class="text-sm">时</span>
+              </div>
+              <div class="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+                <span id="minutes" class="text-xl font-bold">00</span>
+                <span class="text-sm">分</span>
+              </div>
+              <div class="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+                <span id="seconds" class="text-xl font-bold">00</span>
+                <span class="text-sm">秒</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 md:mt-0">
+            <div class="bg-white rounded-lg p-4 flex items-center">
+              <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D" alt="桂馥兰香" class="w-24 h-24 object-cover rounded-lg mr-4">
+              <div>
+                <h3 class="text-dark font-bold text-lg">桂馥兰香</h3>
+                <div class="flex items-center mt-2">
+                  <span class="text-primary font-bold text-xl">¥16</span>
+                  <span class="text-gray-400 line-through ml-2">¥22</span>
+                  <span class="bg-primary text-white text-xs px-2 py-1 rounded ml-2">7.3折</span>
+                </div>
+                <button class="mt-3 bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('桂馥兰香', 16, 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D')">立即抢购</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 热点推荐 -->
+      <h2 class="text-3xl font-bold mb-8 text-center">热点推荐</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        <!-- 推荐产品1 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover">
+          <div class="relative">
+            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/4348c0ddaf7f4a33b27de644f06e7d13~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=nTzX5AgOLrksi9oB%2B1Lyaw39hZQ%3D" alt="青青糯山" class="w-full h-48 object-cover">
+            <span class="absolute top-4 right-4 bg-primary text-white text-xs px-2 py-1 rounded">热销</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">青青糯山</h3>
+            <p class="text-gray-600 mb-4">云南特产草本植物糯米香叶窨制而成的绿茶茶底，带有浓郁的糯米香</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥18</span>
+              <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('青青糯山', 18, 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/4348c0ddaf7f4a33b27de644f06e7d13~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=nTzX5AgOLrksi9oB%2B1Lyaw39hZQ%3D')">加入购物车</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 推荐产品2 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover">
+          <div class="relative">
+            <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D" alt="桂馥兰香" class="w-full h-48 object-cover">
+            <span class="absolute top-4 right-4 bg-secondary text-white text-xs px-2 py-1 rounded">新品</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">桂馥兰香</h3>
+            <p class="text-gray-600 mb-4">优选闽南乌龙茶底，自然拼配广西桂花，茶底0添加香精、牛乳0奶精</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥22</span>
+              <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('桂馥兰香', 22, 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D')">加入购物车</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 推荐产品3 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover">
+          <div class="relative">
+            <img src="https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D" alt="山野栀子" class="w-full h-48 object-cover">
+            <span class="absolute top-4 right-4 bg-accent text-white text-xs px-2 py-1 rounded">限量</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">山野栀子</h3>
+            <p class="text-gray-600 mb-4">栀香绿茶，于山野之间，洞见茶之本位，清新自然</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥20</span>
+              <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('山野栀子', 20, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D')">加入购物车</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 品牌故事 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md mb-12">
+        <div class="flex flex-col md:flex-row">
+          <div class="md:w-1/2">
+            <img src="https://p3-doubao-search-sign.byteimg.com/labis/6156fa3020c1844a8564873e3094de1c~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=gISaell18XuVNo2Dk5FD%2Fv5s2yE%3D" alt="霸王茶姬门店" class="w-full h-full object-cover">
+          </div>
+          <div class="md:w-1/2 p-8 flex flex-col justify-center">
+            <h2 class="text-3xl font-bold mb-4">品牌故事</h2>
+            <p class="text-gray-600 mb-6">2017年，霸王茶姬诞生于世界茶叶故乡——云南。诞生伊始，我们就坚持使用好茶好奶来制作对身体健康友好的茶饮，为茶友呈现一杯清爽不腻、能喝得到茶香的原叶鲜奶茶，"把茶做到骨子里"是我们始终坚守的信念。</p>
+            <p class="text-gray-600 mb-6">千年前，从云南到西藏，茶马古道，连通东西。千年后，我们传承茶马古道的精神，从云南出发，以东方茶，会世界友，让更多人爱上中国茶！</p>
+            <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300 self-start" onclick="showPage('about')">了解更多</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 产品分类 -->
+      <h2 class="text-3xl font-bold mb-8 text-center">产品分类</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+        <!-- 分类1 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover text-center p-6 cursor-pointer" onclick="filterProducts('原叶鲜奶茶')">
+          <div class="w-24 h-24 mx-auto mb-4 bg-primary bg-opacity-10 rounded-full flex items-center justify-center">
+            <i class="fa fa-leaf text-4xl text-primary"></i>
+          </div>
+          <h3 class="text-xl font-bold">原叶鲜奶茶</h3>
+        </div>
+        
+        <!-- 分类2 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover text-center p-6 cursor-pointer" onclick="filterProducts('极萃·茶拿铁')">
+          <div class="w-24 h-24 mx-auto mb-4 bg-secondary bg-opacity-10 rounded-full flex items-center justify-center">
+            <i class="fa fa-coffee text-4xl text-secondary"></i>
+          </div>
+          <h3 class="text-xl font-bold">极萃·茶拿铁</h3>
+        </div>
+        
+        <!-- 分类3 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover text-center p-6 cursor-pointer" onclick="filterProducts('东方冰茶')">
+          <div class="w-24 h-24 mx-auto mb-4 bg-accent bg-opacity-10 rounded-full flex items-center justify-center">
+            <i class="fa fa-snowflake-o text-4xl text-accent"></i>
+          </div>
+          <h3 class="text-xl font-bold">东方冰茶</h3>
+        </div>
+        
+        <!-- 分类4 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover text-center p-6 cursor-pointer" onclick="filterProducts('活力轻果茶')">
+          <div class="w-24 h-24 mx-auto mb-4 bg-dark bg-opacity-10 rounded-full flex items-center justify-center">
+            <i class="fa fa-apple text-4xl text-dark"></i>
+          </div>
+          <h3 class="text-xl font-bold">活力轻果茶</h3>
+        </div>
+      </div>
+      
+      <!-- 全球门店 -->
+      <h2 class="text-3xl font-bold mb-8 text-center">全球门店</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover">
+          <img src="https://p3-doubao-search-sign.byteimg.com/labis/7e0d67dbd481f2d66721170cb25cdd64~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=OfFYIh%2F941j1WVQH9SfzCkA%2FhYs%3D" alt="霸王茶姬门店" class="w-full h-48 object-cover">
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">桂林门店</h3>
+            <p class="text-gray-600 mb-4">具有古风特色的奶茶店，环境优雅</p>
+            <button class="text-primary hover:text-primary-dark font-medium transition-all-300 flex items-center" onclick="showPage('contact')">
+              <span>查看详情</span>
+              <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover">
+          <img src="https://p3-doubao-search-sign.byteimg.com/labis/5f31aca1681385ae1916b2c2ce1e422c~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=hj1T5q5JQfW1HobmotFs%2FLoSuf8%3D" alt="霸王茶姬门店" class="w-full h-48 object-cover">
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">昆明门店</h3>
+            <p class="text-gray-600 mb-4">霸王茶姬发源地，具有民族特色</p>
+            <button class="text-primary hover:text-primary-dark font-medium transition-all-300 flex items-center" onclick="showPage('contact')">
+              <span>查看详情</span>
+              <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover">
+          <img src="https://p3-doubao-search-sign.byteimg.com/labis/6156fa3020c1844a8564873e3094de1c~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=gISaell18XuVNo2Dk5FD%2Fv5s2yE%3D" alt="霸王茶姬门店" class="w-full h-48 object-cover">
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">上海门店</h3>
+            <p class="text-gray-600 mb-4">现代风格与东方元素的完美结合</p>
+            <button class="text-primary hover:text-primary-dark font-medium transition-all-300 flex items-center" onclick="showPage('contact')">
+              <span>查看详情</span>
+              <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="page hidden">
+      <h1 class="text-4xl font-bold mb-8 text-center">关于我们</h1>
+      
+      <!-- 品牌介绍 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md mb-12">
+        <div class="p-8">
+          <h2 class="text-3xl font-bold mb-6">品牌介绍</h2>
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-2/3 pr-0 md:pr-8">
+              <p class="text-gray-600 mb-4">2017年，霸王茶姬诞生于世界茶叶故乡——云南。诞生伊始，我们就坚持使用好茶好奶来制作对身体健康友好的茶饮，为茶友呈现一杯清爽不腻、能喝得到茶香的原叶鲜奶茶，"把茶做到骨子里"是我们始终坚守的信念。招牌产品(伯牙绝弦)平均每年卖出2000万+杯。</p>
+              <p class="text-gray-600 mb-4">5年时间，我们走出云南，并陆续在四川、重庆、浙江、广东、江苏、安徽、贵州、河南、陕西、山东、广西、江西、西藏、福建等区域落地，同时在马来西亚、泰国和新加坡等国开设门店65+，门店数荣登国风奶茶榜首，全球门店已突破1230+。</p>
+              <p class="text-gray-600">千年前，从云南到西藏，茶马古道，连通东西。千年后，我们传承茶马古道的精神，从云南出发，以东方茶，会世界友，让更多人爱上中国茶！</p>
+            </div>
+            <div class="md:w-1/3 mt-6 md:mt-0">
+              <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/938791cff7974fe8bb0ecfbdd846d45e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=oleqHJnzvQwbgGlreID7o3hChdA%3D" alt="霸王茶姬" class="w-full h-auto rounded-lg">
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 品牌由来 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md mb-12">
+        <div class="p-8">
+          <h2 class="text-3xl font-bold mb-6">品牌由来</h2>
+          <div class="flex flex-col md:flex-row-reverse">
+            <div class="md:w-2/3 pl-0 md:pl-8">
+              <p class="text-gray-600 mb-4">"霸王茶姬"这个品牌名源自中国史诗故事——霸王别姬。故事脱胎于《史记·项羽本纪》，项羽自刎前曾言："籍与江东子弟八千人渡江而西，今无一人还，纵江东父兄怜而王我，我何面目见之！纵彼不言，籍独不愧于心乎！"</p>
+              <p class="text-gray-600 mb-4">项羽兵败纵然有鲁莽，但骄傲的西楚霸王对江东子弟的义气却打动着世人，项羽虽能退守称王仍觉愧对本心，最终身付黄泉的铮铮铁骨也被后人称赞。虞姬与项羽两人都是为了内心中最珍贵的坚持而慷慨赴死。</p>
+              <p class="text-gray-600">这是中国人骨子里的骄傲与坚持，这也是"霸王茶姬"对中国茶文化的执念所在。</p>
+            </div>
+            <div class="md:w-1/3 mt-6 md:mt-0">
+              <img src="https://p11-doubao-search-sign.byteimg.com/labis/046628df318fbea1da580b3b2faacf7e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=kv9M1Ibih0Ly3XskId3zk6xg0hE%3D" alt="霸王茶姬" class="w-full h-auto rounded-lg">
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 发展历程 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md mb-12">
+        <div class="p-8">
+          <h2 class="text-3xl font-bold mb-6">发展历程</h2>
+          <div class="relative">
+            <!-- 时间线 -->
+            <div class="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 h-full w-1 bg-gray-200"></div>
+            
+            <!-- 2017年 -->
+            <div class="relative mb-8">
+              <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 md:pr-8 md:text-right mb-4 md:mb-0">
+                  <h3 class="text-xl font-bold text-primary">2017年</h3>
+                  <p class="text-gray-600">霸王茶姬品牌成立，第一家门店诞生于云南昆明五一路</p>
+                </div>
+                <div class="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-6 h-6 rounded-full bg-primary border-4 border-white"></div>
+                <div class="md:w-1/2 md:pl-8"></div>
+              </div>
+            </div>
+            
+            <!-- 2018年 -->
+            <div class="relative mb-8">
+              <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 md:pr-8"></div>
+                <div class="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-6 h-6 rounded-full bg-primary border-4 border-white"></div>
+                <div class="md:w-1/2 md:pl-8">
+                  <h3 class="text-xl font-bold text-primary">2018年</h3>
+                  <p class="text-gray-600">发起抖音全网"撕杯"风潮，播放量达到上亿次；海外事业部成立，进入马来西亚市场</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 2021年 -->
+            <div class="relative mb-8">
+              <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 md:pr-8 md:text-right mb-4 md:mb-0">
+                  <h3 class="text-xl font-bold text-primary">2021年</h3>
+                  <p class="text-gray-600">完成合计超过3亿元的A轮和B轮融资；总部从云南昆明搬到四川成都；全球门店超400家</p>
+                </div>
+                <div class="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-6 h-6 rounded-full bg-primary border-4 border-white"></div>
+                <div class="md:w-1/2 md:pl-8"></div>
+              </div>
+            </div>
+            
+            <!-- 2023年 -->
+            <div class="relative mb-8">
+              <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 md:pr-8"></div>
+                <div class="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-6 h-6 rounded-full bg-primary border-4 border-white"></div>
+                <div class="md:w-1/2 md:pl-8">
+                  <h3 class="text-xl font-bold text-primary">2023年</h3>
+                  <p class="text-gray-600">全球门店突破3000家；进入北京市场；推出"产品身份证"，包含热量表、营养成分表</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 2025年 -->
+            <div class="relative">
+              <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 md:pr-8 md:text-right mb-4 md:mb-0">
+                  <h3 class="text-xl font-bold text-primary">2025年</h3>
+                  <p class="text-gray-600">成功在美国纳斯达克上市；全球门店数量已超6000家；经典产品"伯牙绝弦"累计销售突破6亿杯</p>
+                </div>
+                <div class="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-6 h-6 rounded-full bg-primary border-4 border-white"></div>
+                <div class="md:w-1/2 md:pl-8"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 品牌文化 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md">
+        <div class="p-8">
+          <h2 class="text-3xl font-bold mb-6">品牌文化</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-gray-50 p-6 rounded-lg">
+              <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-lightbulb-o text-2xl text-primary"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2">品牌使命</h3>
+              <p class="text-gray-600">重新定义中国茶饮，让世界爱上东方茶</p>
+            </div>
+            
+            <div class="bg-gray-50 p-6 rounded-lg">
+              <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-eye text-2xl text-primary"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2">品牌愿景</h3>
+              <p class="text-gray-600">东方新茶铺，引领国茶复兴，让全世界的年轻人都爱上中国新式茶饮</p>
+            </div>
+            
+            <div class="bg-gray-50 p-6 rounded-lg">
+              <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-heart text-2xl text-primary"></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2">品牌价值观</h3>
+              <p class="text-gray-600">原叶鲜奶茶，喝出真茶味；以东方茶，会世界友</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 商品展示页 -->
+    <section id="products" class="page hidden">
+      <h1 class="text-4xl font-bold mb-8 text-center">商品展示</h1>
+      
+      <!-- 搜索和筛选 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md p-6 mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <div class="relative w-full md:w-1/3 mb-4 md:mb-0">
+            <input type="text" id="productSearch" placeholder="搜索商品..." class="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+            <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+          </div>
+          
+          <div class="flex flex-wrap gap-2">
+            <button class="bg-primary text-white px-4 py-2 rounded-full" onclick="filterProducts('全部')">全部</button>
+            <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300" onclick="filterProducts('原叶鲜奶茶')">原叶鲜奶茶</button>
+            <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300" onclick="filterProducts('极萃·茶拿铁')">极萃·茶拿铁</button>
+            <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300" onclick="filterProducts('东方冰茶')">东方冰茶</button>
+            <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300" onclick="filterProducts('活力轻果茶')">活力轻果茶</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 商品列表 -->
+      <div id="productList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 商品1 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover product-item" data-category="原叶鲜奶茶">
+          <div class="relative">
+            <div class="magnifying-glass">
+              <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/4348c0ddaf7f4a33b27de644f06e7d13~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=nTzX5AgOLrksi9oB%2B1Lyaw39hZQ%3D" alt="青青糯山" class="w-full h-48 object-cover product-image">
+              <div class="magnifier"></div>
+            </div>
+            <span class="absolute top-4 right-4 bg-primary text-white text-xs px-2 py-1 rounded">热销</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">青青糯山</h3>
+            <p class="text-gray-600 mb-4">云南特产草本植物糯米香叶窨制而成的绿茶茶底，带有浓郁的糯米香</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥18</span>
+              <div class="flex space-x-2">
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('青青糯山', 18, 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/4348c0ddaf7f4a33b27de644f06e7d13~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=nTzX5AgOLrksi9oB%2B1Lyaw39hZQ%3D')">加入购物车</button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="showProductDetail('青青糯山', 18, 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/4348c0ddaf7f4a33b27de644f06e7d13~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=nTzX5AgOLrksi9oB%2B1Lyaw39hZQ%3D', '云南特产草本植物糯米香叶窨制而成的绿茶茶底，带有浓郁的糯米香，谷物香气浓郁，回甘持久。')">详情</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 商品2 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover product-item" data-category="原叶鲜奶茶">
+          <div class="relative">
+            <div class="magnifying-glass">
+              <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D" alt="桂馥兰香" class="w-full h-48 object-cover product-image">
+              <div class="magnifier"></div>
+            </div>
+            <span class="absolute top-4 right-4 bg-secondary text-white text-xs px-2 py-1 rounded">新品</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">桂馥兰香</h3>
+            <p class="text-gray-600 mb-4">优选闽南乌龙茶底，自然拼配广西桂花，茶底0添加香精、牛乳0奶精</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥22</span>
+              <div class="flex space-x-2">
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('桂馥兰香', 22, 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D')">加入购物车</button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="showProductDetail('桂馥兰香', 22, 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/d6fb4f680e4d405b96204cc8c62b71dc~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=KUN3gNmv0KOMljjpoeSDWad%2FL5U%3D', '优选闽南乌龙茶底，自然拼配广西桂花，茶底0添加香精、牛乳0奶精、整杯0反式脂肪酸。自然桂花香搭配中焙火乌龙，醇厚清甜，口感细腻。')">详情</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 商品3 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover product-item" data-category="东方冰茶">
+          <div class="relative">
+            <div class="magnifying-glass">
+              <img src="https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D" alt="山野栀子" class="w-full h-48 object-cover product-image">
+              <div class="magnifier"></div>
+            </div>
+            <span class="absolute top-4 right-4 bg-accent text-white text-xs px-2 py-1 rounded">限量</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">山野栀子</h3>
+            <p class="text-gray-600 mb-4">栀香绿茶，于山野之间，洞见茶之本位，清新自然</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥20</span>
+              <div class="flex space-x-2">
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('山野栀子', 20, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D')">加入购物车</button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="showProductDetail('山野栀子', 20, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D', '栀香绿茶，于山野之间，洞见茶之本位，清新自然，0添加人工香精。')">详情</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 商品4 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover product-item" data-category="原叶鲜奶茶">
+          <div class="relative">
+            <div class="magnifying-glass">
+              <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/caf45295f4b74c4ea34f2938858914f1~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=SEJ2rrl2WcF89y0bap6vscBGW0I%3D" alt="伯牙绝弦" class="w-full h-48 object-cover product-image">
+              <div class="magnifier"></div>
+            </div>
+            <span class="absolute top-4 right-4 bg-primary text-white text-xs px-2 py-1 rounded">招牌</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">伯牙绝弦</h3>
+            <p class="text-gray-600 mb-4">原叶茶胚经过三到五次的横县双瓣茉莉窨制的茉莉雪芽</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥19</span>
+              <div class="flex space-x-2">
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('伯牙绝弦', 19, 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/caf45295f4b74c4ea34f2938858914f1~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=SEJ2rrl2WcF89y0bap6vscBGW0I%3D')">加入购物车</button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="showProductDetail('伯牙绝弦', 19, 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/caf45295f4b74c4ea34f2938858914f1~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=SEJ2rrl2WcF89y0bap6vscBGW0I%3D', '霸王茶姬经典款&畅销款，一年销售1亿+杯。原叶茶胚经过三到五次的横县双瓣茉莉窨制的茉莉雪芽，芽叶细嫩，口感清新自然，搭配优质牛乳，层次丰富，回味悠长，不做作。')">详情</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 商品5 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover product-item" data-category="极萃·茶拿铁">
+          <div class="relative">
+            <div class="magnifying-glass">
+              <img src="https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D" alt="醒时春山" class="w-full h-48 object-cover product-image">
+              <div class="magnifier"></div>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">醒时春山</h3>
+            <p class="text-gray-600 mb-4">龙井绿茶，主打春意盎然、唤醒健康</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥21</span>
+              <div class="flex space-x-2">
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('醒时春山', 21, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D')">加入购物车</button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="showProductDetail('醒时春山', 21, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D', '龙井绿茶，主打春意盎然、唤醒健康。使用冰勃朗、鲜奶、冰糖浆和冰块，换上龙井春茶160ml，奶昔机打5秒，清新爽口，仿佛置身春山之中。')">详情</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 商品6 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all-300 scale-hover product-item" data-category="活力轻果茶">
+          <div class="relative">
+            <div class="magnifying-glass">
+              <img src="https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D" alt="夏梦玫珑" class="w-full h-48 object-cover product-image">
+              <div class="magnifier"></div>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-xl font-bold mb-2">夏梦玫珑</h3>
+            <p class="text-gray-600 mb-4">蜜瓜乌龙作为基茶，果香与茶香完美融合</p>
+            <div class="flex justify-between items-center">
+              <span class="text-primary font-bold text-xl">¥23</span>
+              <div class="flex space-x-2">
+                <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-full transition-all-300" onclick="addToCart('夏梦玫珑', 23, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D')">加入购物车</button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="showProductDetail('夏梦玫珑', 23, 'https://p3-doubao-search-sign.byteimg.com/labis/cc31c2106e284bb15180ea653a0b7bd9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=aHL9YidE5XzLI50TdoOF8aDBNIE%3D', '蜜瓜乌龙作为基茶，搭配冰勃朗、鲜奶、冰糖浆和冰块，奶昔机打5秒，果香与茶香完美融合，夏日必备！')">详情</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 商品详情页 -->
+    <section id="productDetail" class="page hidden">
+      <div class="bg-white rounded-lg overflow-hidden shadow-md p-6">
+        <div class="flex flex-col md:flex-row">
+          <div class="md:w-1/2 mb-6 md:mb-0 md:pr-8">
+            <div class="magnifying-glass">
+              <img id="detailImage" src="" alt="商品详情" class="w-full h-auto rounded-lg product-image">
+              <div class="magnifier"></div>
+            </div>
+          </div>
+          <div class="md:w-1/2">
+            <h1 id="detailName" class="text-3xl font-bold mb-4"></h1>
+            <div class="flex items-center mb-6">
+              <span id="detailPrice" class="text-primary font-bold text-3xl"></span>
+              <span class="text-gray-400 line-through ml-2" id="detailOriginalPrice"></span>
+            </div>
+            <div class="mb-6">
+              <h3 class="text-lg font-bold mb-2">商品详情</h3>
+              <p id="detailDescription" class="text-gray-600"></p>
+            </div>
+            <div class="mb-6">
+              <h3 class="text-lg font-bold mb-2">规格选择</h3>
+              <div class="flex flex-wrap gap-2">
+                <button class="bg-primary text-white px-4 py-2 rounded-full">正常冰</button>
+                <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300">少冰</button>
+                <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300">去冰</button>
+              </div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button class="bg-primary text-white px-4 py-2 rounded-full">正常糖</button>
+                <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300">七分糖</button>
+                <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300">五分糖</button>
+                <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300">三分糖</button>
+                <button class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-full transition-all-300">无糖</button>
+              </div>
+            </div>
+            <div class="flex items-center mb-6">
+              <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="decreaseQuantity()">-</button>
+              <span id="quantity" class="mx-4 text-xl font-bold">1</span>
+              <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-4 rounded-full transition-all-300" onclick="increaseQuantity()">+</button>
+            </div>
+            <div class="flex space-x-4">
+              <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300 flex-1" onclick="addToCartFromDetail()">加入购物车</button>
+              <button class="bg-secondary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300 flex-1" onclick="buyNow()">立即购买</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 购物车页面 -->
+    <section id="cart" class="page hidden">
+      <h1 class="text-4xl font-bold mb-8 text-center">购物车</h1>
+      
+      <div class="bg-white rounded-lg overflow-hidden shadow-md">
+        <div class="p-6">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b border-gray-200">
+                  <th class="py-3 px-4 text-left">商品</th>
+                  <th class="py-3 px-4 text-center">单价</th>
+                  <th class="py-3 px-4 text-center">数量</th>
+                  <th class="py-3 px-4 text-center">小计</th>
+                  <th class="py-3 px-4 text-center">操作</th>
+                </tr>
+              </thead>
+              <tbody id="cartTableBody">
+                <!-- 购物车为空时显示 -->
+                <tr id="emptyCartRow">
+                  <td colspan="5" class="py-8 text-center">
+                    <i class="fa fa-shopping-cart text-4xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500">购物车还是空的，快去选购商品吧！</p>
+                    <button class="mt-4 bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-6 rounded-full transition-all-300" onclick="showPage('products')">去购物</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="flex flex-col md:flex-row justify-between items-center mt-8 border-t border-gray-200 pt-6">
+            <div>
+              <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 px-6 rounded-full transition-all-300" onclick="clearCart()">清空购物车</button>
+            </div>
+            <div class="mt-4 md:mt-0">
+              <p class="text-xl mb-2">总计: <span id="cartTotal" class="font-bold text-primary">¥0</span></p>
+              <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300" onclick="showPage('checkout')">去结算</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结账页面 -->
+    <section id="checkout" class="page hidden">
+      <h1 class="text-4xl font-bold mb-8 text-center">结账</h1>
+      
+      <div class="bg-white rounded-lg overflow-hidden shadow-md">
+        <div class="p-6">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-2/3 md:pr-8 mb-8 md:mb-0">
+              <h2 class="text-2xl font-bold mb-6">收货信息</h2>
+              <form>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label class="block text-gray-700 mb-2">姓名</label>
+                    <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入姓名">
+                  </div>
+                  <div>
+                    <label class="block text-gray-700 mb-2">手机号码</label>
+                    <input type="tel" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码">
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="block text-gray-700 mb-2">收货地址</label>
+                  <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入详细地址">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <div>
+                    <label class="block text-gray-700 mb-2">省份</label>
+                    <select class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                      <option value="">请选择省份</option>
+                      <option value="beijing">北京市</option>
+                      <option value="shanghai">上海市</option>
+                      <option value="guangdong">广东省</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-gray-700 mb-2">城市</label>
+                    <select class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                      <option value="">请选择城市</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-gray-700 mb-2">邮政编码</label>
+                    <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="邮政编码">
+                  </div>
+                </div>
+                <div class="mb-6">
+                  <label class="block text-gray-700 mb-2">备注</label>
+                  <textarea class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" rows="3" placeholder="请输入备注信息"></textarea>
+                </div>
+              </form>
+            </div>
+            
+            <div class="md:w-1/3">
+              <div class="bg-gray-50 p-6 rounded-lg">
+                <h2 class="text-2xl font-bold mb-6">订单摘要</h2>
+                <div class="space-y-4">
+                  <div class="flex justify-between">
+                    <span>商品总价</span>
+                    <span id="checkoutSubtotal">¥0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>配送费</span>
+                    <span>¥10</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>优惠</span>
+                    <span class="text-primary">-¥5</span>
+                  </div>
+                  <div class="border-t border-gray-200 pt-4 flex justify-between font-bold text-xl">
+                    <span>应付总额</span>
+                    <span id="checkoutTotal">¥0</span>
+                  </div>
+                </div>
+                <button class="mt-6 bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300 w-full" onclick="placeOrder()">提交订单</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 登录页面 -->
+    <section id="login" class="page hidden">
+      <div class="max-w-md mx-auto bg-white rounded-lg overflow-hidden shadow-md p-8">
+        <h1 class="text-3xl font-bold mb-8 text-center">登录</h1>
+        <form>
+          <div class="mb-6">
+            <label class="block text-gray-700 mb-2">手机号码/邮箱</label>
+            <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码或邮箱">
+          </div>
+          <div class="mb-6">
+            <label class="block text-gray-700 mb-2">密码</label>
+            <input type="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入密码">
+          </div>
+          <div class="flex justify-between mb-6">
+            <div class="flex items-center">
+              <input type="checkbox" id="remember" class="mr-2">
+              <label for="remember" class="text-gray-600">记住我</label>
+            </div>
+            <a href="#" class="text-primary hover:underline">忘记密码？</a>
+          </div>
+          <button type="button" class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300 w-full" onclick="login()">登录</button>
+          <div class="mt-6 text-center">
+            <span class="text-gray-600">还没有账号？</span>
+            <a href="#" class="text-primary hover:underline" onclick="showPage('register')">立即注册</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 注册页面 -->
+    <section id="register" class="page hidden">
+      <div class="max-w-md mx-auto bg-white rounded-lg overflow-hidden shadow-md p-8">
+        <h1 class="text-3xl font-bold mb-8 text-center">注册</h1>
+        <form>
+          <div class="mb-6">
+            <label class="block text-gray-700 mb-2">手机号码</label>
+            <input type="tel" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码">
+          </div>
+          <div class="mb-6">
+            <label class="block text-gray-700 mb-2">验证码</label>
+            <div class="flex">
+              <input type="text" class="w-2/3 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入验证码">
+              <button type="button" class="w-1/3 bg-gray-200 hover:bg-gray-300 text-dark font-bold py-2 rounded-r-lg transition-all-300">获取验证码</button>
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block text-gray-700 mb-2">设置密码</label>
+            <input type="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请设置密码">
+          </div>
+          <div class="mb-6">
+            <label class="block text-gray-700 mb-2">确认密码</label>
+            <input type="password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请再次输入密码">
+          </div>
+          <div class="flex items-center mb-6">
+            <input type="checkbox" id="agree" class="mr-2">
+            <label for="agree" class="text-gray-600">我已阅读并同意<a href="#" class="text-primary hover:underline">《用户协议》</a>和<a href="#" class="text-primary hover:underline">《隐私政策》</a></label>
+          </div>
+          <button type="button" class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300 w-full" onclick="register()">注册</button>
+          <div class="mt-6 text-center">
+            <span class="text-gray-600">已有账号？</span>
+            <a href="#" class="text-primary hover:underline" onclick="showPage('login')">立即登录</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="page hidden">
+      <h1 class="text-4xl font-bold mb-8 text-center">联系我们</h1>
+      
+      <div class="bg-white rounded-lg overflow-hidden shadow-md mb-12">
+        <div class="p-8">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
+              <h2 class="text-2xl font-bold mb-6">联系方式</h2>
+              <div class="space-y-4">
+                <div class="flex items-start">
+                  <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4">
+                    <i class="fa fa-map-marker text-primary"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold">总部地址</h3>
+                    <p class="text-gray-600">四川省成都市锦江区</p>
+                  </div>
+                </div>
+                <div class="flex items-start">
+                  <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4">
+                    <i class="fa fa-phone text-primary"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold">客服电话</h3>
+                    <p class="text-gray-600">400-123-4567</p>
+                  </div>
+                </div>
+                <div class="flex items-start">
+                  <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4">
+                    <i class="fa fa-envelope text-primary"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold">邮箱</h3>
+                    <p class="text-gray-600">service@bawangchaji.com</p>
+                  </div>
+                </div>
+                <div class="flex items-start">
+                  <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4">
+                    <i class="fa fa-clock-o text-primary"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold">客服时间</h3>
+                    <p class="text-gray-600">周一至周日 9:00-22:00</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-8">
+                <h3 class="font-bold mb-4">关注我们</h3>
+                <div class="flex space-x-4">
+                  <a href="#" class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all-300">
+                    <i class="fa fa-weixin"></i>
+                  </a>
+                  <a href="#" class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all-300">
+                    <i class="fa fa-weibo"></i>
+                  </a>
+                  <a href="#" class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all-300">
+                    <i class="fa fa-instagram"></i>
+                  </a>
+                  <a href="#" class="w-10 h-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all-300">
+                    <i class="fa fa-youtube-play"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="md:w-1/2">
+              <h2 class="text-2xl font-bold mb-6">给我们留言</h2>
+              <form>
+                <div class="mb-4">
+                  <label class="block text-gray-700 mb-2">姓名</label>
+                  <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的姓名">
+                </div>
+                <div class="mb-4">
+                  <label class="block text-gray-700 mb-2">联系方式</label>
+                  <input type="text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的手机号或邮箱">
+                </div>
+                <div class="mb-4">
+                  <label class="block text-gray-700 mb-2">留言内容</label>
+                  <textarea class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" rows="5" placeholder="请输入您的留言内容"></textarea>
+                </div>
+                <button type="button" class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-8 rounded-full transition-all-300" onclick="submitMessage()">提交留言</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 门店地图 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md">
+        <div class="p-8">
+          <h2 class="text-2xl font-bold mb-6">门店分布</h2>
+          <div class="h-96 bg-gray-200 rounded-lg flex items-center justify-center">
+            <div class="text-center">
+              <i class="fa fa-map-o text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-500">门店地图加载中...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 服务页面 -->
+    <section id="service" class="page hidden">
+      <h1 class="text-4xl font-bold mb-8 text-center">服务</h1>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <!-- 常见问题 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md p-6">
+          <h2 class="text-2xl font-bold mb-6">常见问题</h2>
+          <div class="space-y-4">
+            <div class="border-b border-gray-200 pb-4">
+              <button class="flex justify-between items-center w-full text-left font-bold" onclick="toggleFAQ(1)">
+                <span>如何加盟霸王茶姬？</span>
+                <i class="fa fa-chevron-down text-primary transition-transform" id="faqIcon1"></i>
+              </button>
+              <div class="mt-2 text-gray-600 hidden" id="faqAnswer1">
+                <p>霸王茶姬加盟流程包括：在线咨询、提交申请、资质审核、实地考察、签约合作、店铺筹备、开业运营。详情可查看官网加盟页面或拨打加盟热线。</p>
+              </div>
+            </div>
+            <div class="border-b border-gray-200 pb-4">
+              <button class="flex justify-between items-center w-full text-left font-bold" onclick="toggleFAQ(2)">
+                <span>如何成为霸王茶姬会员？</span>
+                <i class="fa fa-chevron-down text-primary transition-transform" id="faqIcon2"></i>
+              </button>
+              <div class="mt-2 text-gray-600 hidden" id="faqAnswer2">
+                <p>您可以通过微信小程序搜索"霸王茶姬"，点击"我的"进行注册，即可成为会员。会员可享受积分累计、生日福利、新品试饮等多项权益。</p>
+              </div>
+            </div>
+            <div class="border-b border-gray-200 pb-4">
+              <button class="flex justify-between items-center w-full text-left font-bold" onclick="toggleFAQ(3)">
+                <span>如何查询附近的门店？</span>
+                <i class="fa fa-chevron-down text-primary transition-transform" id="faqIcon3"></i>
+              </button>
+              <div class="mt-2 text-gray-600 hidden" id="faqAnswer3">
+                <p>您可以在官网"联系我们"页面查看门店分布，或通过微信小程序"霸王茶姬"中的"门店查询"功能，获取离您最近的门店信息。</p>
+              </div>
+            </div>
+            <div class="border-b border-gray-200 pb-4">
+              <button class="flex justify-between items-center w-full text-left font-bold" onclick="toggleFAQ(4)">
+                <span>如何申请退换货？</span>
+                <i class="fa fa-chevron-down text-primary transition-transform" id="faqIcon4"></i>
+              </button>
+              <div class="mt-2 text-gray-600 hidden" id="faqAnswer4">
+                <p>若您对购买的产品不满意，可在收到商品后7天内联系客服申请退换货。请确保商品未开封、未使用，且包装完好。详情可查看官网退换货政策。</p>
+              </div>
+            </div>
+            <div>
+              <button class="flex justify-between items-center w-full text-left font-bold" onclick="toggleFAQ(5)">
+                <span>如何获取霸王茶姬最新活动信息？</span>
+                <i class="fa fa-chevron-down text-primary transition-transform" id="faqIcon5"></i>
+              </button>
+              <div class="mt-2 text-gray-600 hidden" id="faqAnswer5">
+                <p>您可以关注霸王茶姬官方微信公众号、微博、抖音等社交媒体账号，或订阅我们的电子邮件，获取最新活动信息和优惠资讯。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 会员政策 -->
+        <div class="bg-white rounded-lg overflow-hidden shadow-md p-6">
+          <h2 class="text-2xl font-bold mb-6">会员政策</h2>
+          <div class="space-y-6">
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h3 class="font-bold mb-2">会员等级</h3>
+              <p class="text-gray-600 mb-2">霸王茶姬会员分为四个等级：普通会员、银卡会员、金卡会员、铂金会员。</p>
+              <ul class="list-disc list-inside text-gray-600 space-y-1">
+                <li>普通会员：0-999积分</li>
+                <li>银卡会员：1000-2999积分</li>
+                <li>金卡会员：3000-5999积分</li>
+                <li>铂金会员：6000+积分</li>
+              </ul>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h3 class="font-bold mb-2">积分规则</h3>
+              <ul class="list-disc list-inside text-gray-600 space-y-1">
+                <li>消费1元获得1积分</li>
+                <li>生日当月消费享双倍积分</li>
+                <li>参与会员专属活动可获得额外积分</li>
+                <li>积分有效期为12个月</li>
+              </ul>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h3 class="font-bold mb-2">会员权益</h3>
+              <ul class="list-disc list-inside text-gray-600 space-y-1">
+                <li>生日免费饮品券</li>
+                <li>新品优先试饮</li>
+                <li>会员专属折扣</li>
+                <li>积分兑换礼品</li>
+                <li>免费升级饮品</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 售后服务 -->
+      <div class="bg-white rounded-lg overflow-hidden shadow-md p-6">
+        <h2 class="text-2xl font-bold mb-6">售后服务</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-gray-50 p-6 rounded-lg text-center">
+            <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-truck text-2xl text-primary"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">配送服务</h3>
+            <p class="text-gray-600">我们与多家知名外卖平台合作，确保您能尽快品尝到新鲜美味的茶饮。部分门店支持自提服务。</p>
+          </div>
+          <div class="bg-gray-50 p-6 rounded-lg text-center">
+            <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-refresh text-2xl text-primary"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">退换货政策</h3>
+            <p class="text-gray-600">若您对购买的产品不满意，可在收到商品后7天内联系客服申请退换货。请确保商品未开封、未使用，且包装完好。</p>
+          </div>
+          <div class="bg-gray-50 p-6 rounded-lg text-center">
+            <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-headphones text-2xl text-primary"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">客服支持</h3>
+            <p class="text-gray-600">我们的客服团队将竭诚为您服务，解答您的疑问，处理您的投诉和建议。客服热线：400-123-4567。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center mb-4">
+            <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/938791cff7974fe8bb0ecfbdd846d45e~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763097615&x-signature=oleqHJnzvQwbgGlreID7o3hChdA%3D" alt="霸王茶姬" class="h-10 mr-3">
+            <span class="text-xl font-bold">霸王茶姬</span>
+          </div>
+          <p class="text-gray-400 mb-4">以东方茶，会世界友</p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+              <i class="fa fa-weixin text-xl"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+              <i class="fa fa-weibo text-xl"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+              <i class="fa fa-instagram text-xl"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-all-300">
+              <i class="fa fa-youtube-play text-xl"></i>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">关于我们</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('about')">品牌故事</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('about')">发展历程</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('about')">品牌文化</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">加入我们</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">产品中心</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('products')">原叶鲜奶茶</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('products')">极萃·茶拿铁</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('products')">东方冰茶</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('products')">活力轻果茶</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold mb-4">帮助中心</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('service')">常见问题</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('service')">会员政策</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('service')">售后服务</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-all-300" onclick="showPage('contact')">联系我们</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+        <p class="text-gray-400 mb-4 md:mb-0">© 2025 霸王茶姬. 保留所有权利.</p>
+        <div class="flex space-x-4">
+          <a href="#" class="text-gray-400 hover:text-white transition-all-300">隐私政策</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-all-300">用户协议</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-all-300">网站地图</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 返回顶部按钮 -->
+  <button id="backToTop" class="fixed bottom-8 right-8 bg-primary hover:bg-opacity-90 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all-300 opacity-0 invisible">
+    <i class="fa fa-chevron-up"></i>
+  </button>
+
+  <!-- JavaScript -->
+  <script>
+    // 页面切换
+    function showPage(pageId) {
+      // 隐藏所有页面
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.add('hidden');
+        page.classList.remove('active');
+      });
+      
+      // 显示选中页面
+      const selectedPage = document.getElementById(pageId);
+      if (selectedPage) {
+        selectedPage.classList.remove('hidden');
+        selectedPage.classList.add('active');
+      }
+      
+      // 滚动到顶部
+      window.scrollTo(0, 0);
+    }
+    
+    // 移动端菜单切换
+    function toggleMobileMenu() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenu.classList.toggle('hidden');
+    }
+    
+    // 用户菜单切换
+    function toggleUserMenu() {
+      const userMenu = document.getElementById('userMenu');
+      userMenu.classList.toggle('hidden');
+    }
+    
+    // 轮播图
+    let currentSlide = 0;
+    const carousel = document.getElementById('carousel');
+    const slides = carousel.children;
+    const indicators = document.querySelectorAll('.absolute.bottom-4 button');
+    
+    function showSlide(index) {
+      if (index < 0) index = slides.length - 1;
+      if (index >= slides.length) index = 0;
+      
+      currentSlide = index;
+      carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+      
+      // 更新指示器
+      indicators.forEach((indicator, i) => {
+        if (i === currentSlide) {
+          indicator.classList.add('bg-opacity-100');
+          indicator.classList.remove('bg-opacity-50');
+        } else {
+          indicator.classList.remove('bg-opacity-100');
+          indicator.classList.add('bg-opacity-50');
+        }
+      });
+    }
+    
+    function nextSlide() {
+      showSlide(currentSlide + 1);
+    }
+    
+    function prevSlide() {
+      showSlide(currentSlide - 1);
+    }
+    
+    function goToSlide(index) {
+      showSlide(index);
+    }
+    
+    // 自动轮播
+    setInterval(nextSlide, 5000);
+    
+    // 倒计时
+    function updateCountdown() {
+      // 设置倒计时结束时间（24小时后）
+      const endTime = new Date();
+      endTime.setHours(endTime.getHours() + 24);
+      
+      function update() {
+        const now = new Date();
+        const diff = endTime - now;
+        
+        if (diff <= 0) {
+          document.getElementById('hours').textContent = '00';
+          document.getElementById('minutes').textContent = '00';
+          document.getElementById('seconds').textContent = '00';
+          return;
+        }
+        
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+        document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+        document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+      }
+      
+      update();
+      setInterval(update, 1000);
+    }
+    
+    // 初始化倒计时
+    updateCountdown();
+    
+    // 商品筛选
+    function filterProducts(category) {
+      const productItems = document.querySelectorAll('.product-item');
+      
+      productItems.forEach(item => {
+        if (category === '全部' || item.dataset.category === category) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+    
+    // 商品搜索
+    document.getElementById('productSearch').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const productItems = document.querySelectorAll('.product-item');
+      
+      productItems.forEach(item => {
+        const productName = item.querySelector('h3').textContent.toLowerCase();
+        const productDescription = item.querySelector('p').textContent.toLowerCase();
+        
+        if (productName.includes(searchTerm) || productDescription.includes(searchTerm)) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+    
+    // 商品详情
+    let currentProduct = null;
+    
+    function showProductDetail(name, price, image, description) {
+      currentProduct = {
+        name,
+        price,
+        image,
+        description
+      };
+      
+      document.getElementById('detailName').textContent = name;
+      document.getElementById('detailPrice').textContent = `¥${price}`;
+      document.getElementById('detailImage').src = image;
+      document.getElementById('detailImage').alt = name;
+      document.getElementById('detailDescription').textContent = description;
+      
+      // 重置数量
+      document.getElementById('quantity').textContent = '1';
+      
+      showPage('productDetail');
+    }
+    
+    // 数量调整
+    function increaseQuantity() {
+      const quantityElement = document.getElementById('quantity');
+      let quantity = parseInt(quantityElement.textContent);
+      quantityElement.textContent = quantity + 1;
+    }
+    
+    function decreaseQuantity() {
+      const quantityElement = document.getElementById('quantity');
+      let quantity = parseInt(quantityElement.textContent);
+      if (quantity > 1) {
+        quantityElement.textContent = quantity - 1;
+      }
+    }
+    
+    // 购物车
+    let cart = [];
+    
+    function addToCart(name, price, image) {
+      // 检查商品是否已在购物车中
+      const existingItem = cart.find(item => item.name === name);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({
+          name,
+          price,
+          image,
+          quantity: 1
+        });
+      }
+      
+      updateCart();
+      showToast(`${name} 已加入购物车`);
+    }
+    
+    function addToCartFromDetail() {
+      if (!currentProduct) return;
+      
+      const quantity = parseInt(document.getElementById('quantity').textContent);
+      
+      // 检查商品是否已在购物车中
+      const existingItem = cart.find(item => item.name === currentProduct.name);
+      
+      if (existingItem) {
+        existingItem.quantity += quantity;
+      } else {
+        cart.push({
+          name: currentProduct.name,
+          price: currentProduct.price,
+          image: currentProduct.image,
+          quantity: quantity
+        });
+      }
+      
+      updateCart();
+      showToast(`${currentProduct.name} 已加入购物车`);
+    }
+    
+    function updateCart() {
+      // 更新购物车数量
+      const cartCount = document.getElementById('cartCount');
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+      cartCount.textContent = totalItems;
+      
+      // 更新购物车页面
+      const cartTableBody = document.getElementById('cartTableBody');
+      const emptyCartRow = document.getElementById('emptyCartRow');
+      
+      if (cart.length === 0) {
+        // 购物车为空
+        emptyCartRow.style.display = 'table-row';
+        cartTableBody.innerHTML = '';
+        cartTableBody.appendChild(emptyCartRow);
+      } else {
+        // 购物车有商品
+        emptyCartRow.style.display = 'none';
+        cartTableBody.innerHTML = '';
+        
+        cart.forEach((item, index) => {
+          const row = document.createElement('tr');
+          row.className = 'border-b border-gray-200';
+          
+          row.innerHTML = `
+            <td class="py-4 px-4">
+              <div class="flex items-center">
+                <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded-lg mr-4">
+                <div>
+                  <h3 class="font-bold">${item.name}</h3>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-center">¥${item.price}</td>
+            <td class="py-4 px-4 text-center">
+              <div class="flex items-center justify-center">
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-1 px-2 rounded transition-all-300" onclick="decreaseCartItem(${index})">-</button>
+                <span class="mx-2">${item.quantity}</span>
+                <button class="bg-gray-200 hover:bg-gray-300 text-dark font-bold py-1 px-2 rounded transition-all-300" onclick="increaseCartItem(${index})">+</button>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-center">¥${item.price * item.quantity}</td>
+            <td class="py-4 px-4 text-center">
+              <button class="text-red-500 hover:text-red-700 transition-all-300" onclick="removeCartItem(${index})">
+                <i class="fa fa-trash"></i>
+              </button>
+            </td>
+          `;
+          
+          cartTableBody.appendChild(row);
+        });
+        
+        // 更新购物车总价
+        const cartTotal = document.getElementById('cartTotal');
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        cartTotal.textContent = `¥${total}`;
+        
+        // 更新结账页面总价
+        if (document.getElementById('checkoutSubtotal')) {
+          document.getElementById('checkoutSubtotal').textContent = `¥${total}`;
+          document.getElementById('checkoutTotal').textContent = `¥${total + 10 - 5}`; // 加上配送费，减去优惠
+        }
+      }
+    }
+    
+    function decreaseCartItem(index) {
+      if (cart[index].quantity > 1) {
+        cart[index].quantity -= 1;
+      } else {
+        cart.splice(index, 1);
+      }
+      updateCart();
+    }
+    
+    function increaseCartItem(index) {
+      cart[index].quantity += 1;
+      updateCart();
+    }
+    
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+    
+    function clearCart() {
+      cart = [];
+      updateCart();
+      showToast('购物车已清空');
+    }
+    
+    // 立即购买
+    function buyNow() {
+      if (!currentProduct) return;
+      
+      const quantity = parseInt(document.getElementById('quantity').textContent);
+      
+      // 清空购物车并添加当前商品
+      cart = [{
+        name: currentProduct.name,
+        price: currentProduct.price,
+        image: currentProduct.image,
+        quantity: quantity
+      }];
+      
+      updateCart();
+      showPage('checkout');
+    }
+    
+    // 提交订单
+    function placeOrder() {
+      // 模拟订单提交
+      showToast('订单提交成功！');
+      
+      // 清空购物车
+      cart = [];
+      updateCart();
+      
+      // 返回首页
+      setTimeout(() => {
+        showPage('home');
+      }, 1500);
+    }
+    
+    // 登录
+    function login() {
+      showToast('登录成功！');
+      showPage('home');
+    }
+    
+    // 注册
+    function register() {
+      showToast('注册成功！');
+      showPage('login');
+    }
+    
+    // 提交留言
+    function submitMessage() {
+      showToast('留言提交成功，我们会尽快回复您！');
+    }
+    
+    // 显示提示消息
+    function showToast(message) {
+      // 创建提示元素
+      const toast = document.createElement('div');
+      toast.className = 'fixed top-24 left-1/2 transform -translate-x-1/2 bg-dark text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all-300 opacity-0 invisible';
+      toast.textContent = message;
+      
+      // 添加到页面
+      document.body.appendChild(toast);
+      
+      // 显示提示
+      setTimeout(() => {
+        toast.classList.remove('opacity-0', 'invisible');
+        toast.classList.add('opacity-100', 'visible');
+      }, 10);
+      
+      // 3秒后隐藏
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'visible');
+        toast.classList.add('opacity-0', 'invisible');
+        
+        // 移除元素
+        setTimeout(() => {
+          document.body.removeChild(toast);
+        }, 300);
+      }, 3000);
+    }
+    
+    // FAQ 切换
+    function toggleFAQ(id) {
+      const answer = document.getElementById(`faqAnswer${id}`);
+      const icon = document.getElementById(`faqIcon${id}`);
+      
+      answer.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+    
+    // 放大镜效果
+    function initMagnifyingGlass() {
+      const magnifyingGlasses = document.querySelectorAll('.magnifying-glass');
+      
+      magnifyingGlasses.forEach(glass => {
+        const image = glass.querySelector('.product-image');
+        const magnifier = glass.querySelector('.magnifier');
+        
+        glass.addEventListener('mousemove', moveMagnifier);
+        glass.addEventListener('mouseenter', showMagnifier);
+        glass.addEventListener('mouseleave', hideMagnifier);
+        
+        function showMagnifier() {
+          magnifier.style.display = 'block';
+        }
+        
+        function hideMagnifier() {
+          magnifier.style.display = 'none';
+        }
+        
+        function moveMagnifier(e) {
+          // 获取鼠标位置
+          const rect = image.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          // 设置放大镜位置
+          magnifier.style.left = `${x - 100}px`;
+          magnifier.style.top = `${y - 100}px`;
+          
+          // 设置放大镜背景
+          const bgSize = `${rect.width * 2}px ${rect.height * 2}px`;
+          const bgPosition = `${x * 2 - 100}px ${y * 2 - 100}px`;
+          
+          magnifier.style.backgroundImage = `url('${image.src}')`;
+          magnifier.style.backgroundSize = bgSize;
+          magnifier.style.backgroundPosition = bgPosition;
+        }
+      });
+    }
+    
+    // 返回顶部按钮
+    function initBackToTop() {
+      const backToTopButton = document.getElementById('backToTop');
+      
+      window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+          backToTopButton.classList.remove('opacity-0', 'invisible');
+          backToTopButton.classList.add('opacity-100', 'visible');
+        } else {
+          backToTopButton.classList.remove('opacity-100', 'visible');
+          backToTopButton.classList.add('opacity-0', 'invisible');
+        }
+      });
+      
+      backToTopButton.addEventListener('click', () => {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+    }
+    
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      // 初始化放大镜
+      initMagnifyingGlass();
+      
+      // 初始化返回顶部按钮
+      initBackToTop();
+      
+      // 初始化购物车
+      updateCart();
+    });
+  </script>
+</body>
+</html>
